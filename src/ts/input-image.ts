@@ -97,7 +97,7 @@ class InputImage {
             fileInputContainer.classList.add("input-row");
             const label = document.createElement("label");
             label.htmlFor = this.uploadFileButton.id;
-            label.textContent = "Choose from your computer: ";
+            label.textContent = "Choose from your computer (or paste with Ctrl+V): ";
             fileInputContainer.appendChild(label);
 
             this.uploadFileButton.type = "file";
@@ -106,19 +106,21 @@ class InputImage {
                 event.stopPropagation();
                 const files = this.uploadFileButton.files;
                 if (files.length === 1) {
-                    const reader = new FileReader();
-                    reader.onload = () => {
-                        const image = new Image();
-                        image.addEventListener("load", () => {
-                            this.loadedImage = image;
-                            this.presetSelect.value = SELECT_DEFAULT_VALUE;
-                            this.callObservers();
-                        });
-                        image.src = reader.result as string;
-                    };
-                    reader.readAsDataURL(files[0]);
+                    this.loadFile(files[0]);
                 }
             }, false);
+
+            document.addEventListener("paste", (event: ClipboardEvent) => {
+                const items: DataTransferItem[] = event.clipboardData ? Array.prototype.slice.call(event.clipboardData.items) : [];
+                for (const item of items) {
+                    if (item.kind === "file" && item.type.indexOf("image/") === 0) {
+                        event.preventDefault();
+                        this.loadFile(item.getAsFile());
+                        this.uploadFileButton.value = "";
+                        return;
+                    }
+                }
+            });
 
             fileInputContainer.appendChild(this.uploadFileButton);
             this.container.appendChild(fileInputContainer);
@@ -168,6 +170,20 @@ class InputImage {
             this.loadImage(url);
             this.uploadFileButton.value = "";
         }
+    }
+
+    private loadFile(file: File): void {
+        const reader = new FileReader();
+        reader.onload = () => {
+            const image = new Image();
+            image.addEventListener("load", () => {
+                this.loadedImage = image;
+                this.presetSelect.value = SELECT_DEFAULT_VALUE;
+                this.callObservers();
+            });
+            image.src = reader.result as string;
+        };
+        reader.readAsDataURL(file);
     }
 
     private loadImage(url: string): void {
