@@ -97,7 +97,7 @@ class InputImage {
             fileInputContainer.classList.add("input-row");
             const label = document.createElement("label");
             label.htmlFor = this.uploadFileButton.id;
-            label.textContent = "Choose from your computer (or paste with Ctrl+V): ";
+            label.textContent = "Choose from your computer: ";
             fileInputContainer.appendChild(label);
 
             this.uploadFileButton.type = "file";
